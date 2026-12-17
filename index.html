@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>STRYD FIT</title>
+<meta name="theme-color" content="#0a0a0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="STRYD FIT">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sobria, deportiva, cero adornos: números grandes y verbos cortos.
+   IDEA: el registro de una sesión de entrenamiento aplicado al día de comida: línea de tiempo, splits, total.
+   PICTURE: el anillo de kcal del día con el número grande, y la línea de tiempo de comidas que se tildan.
+   COLOUR and TYPE: blanco y negro con grises; un solo acento naranja para lo hecho. Barlow Condensed + Inter.
+   LAYOUT: app móvil de una columna, encabezado fijo con hora en vivo, pestañas abajo. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0a0a);--card:light-dark(#ffffff,#121212);--soft:light-dark(#f3f3f3,#1b1b1b);--line:light-dark(#e6e6e6,#262626);--ink:light-dark(#0a0a0a,#f5f5f5);--mute:light-dark(#6e6e6e,#8f8f8f);--acc:#ffd200;--on-acc:#0a0a0a;--ok:light-dark(#0a0a0a,#f5f5f5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.C{font-family:"Barlow Condensed",Inter,sans-serif}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) max(4vw,16px) 10px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.logo{width:38px;height:38px;border-radius:10px;background:#000;flex:none;object-fit:cover}
+.brand{font:800 22px/1 "Barlow Condensed",sans-serif;letter-spacing:.01em}
+.sub{font-size:12px;color:var(--mute)}
+.pill{margin-left:auto;font:700 13px/1 "Barlow Condensed",sans-serif;padding:7px 10px;border:1.5px solid var(--ink);border-radius:99px;white-space:nowrap}
+main{max-width:600px;margin:0 auto;padding:6px max(4vw,16px) calc(100px + env(safe-area-inset-bottom))}
+section{padding:18px 0;border-bottom:1px solid var(--line)}
+section:last-child{border-bottom:0}
+.k{font:700 12px/1 Inter,sans-serif;color:var(--mute);margin-bottom:10px;display:flex;justify-content:space-between;gap:10px}
+.h1{font:800 34px/1 "Barlow Condensed",sans-serif;margin:0}
+.h2{font:800 24px/1.05 "Barlow Condensed",sans-serif;margin:0}
+.hero{display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:center}
+.ring{position:relative;width:150px;height:150px}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .v{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.num{font:800 40px/.95 "Barlow Condensed",sans-serif}
+.small{font-size:12px;color:var(--mute)}
+.macs{display:grid;gap:9px}
+.mac .l{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}.mac .l b{font:700 15px "Barlow Condensed",sans-serif}
+.bar{height:6px;background:var(--soft);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ink);border-radius:3px;transition:width .5s}
+.bar.a i{background:var(--acc)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--soft);border-radius:12px;padding:3px;gap:3px}
+.seg button{min-height:40px;border-radius:9px;font-weight:700;font-size:13px;color:var(--mute);padding:0 6px;line-height:1.15}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.tl{position:relative;margin-top:14px}
+.tl:before{content:"";position:absolute;left:21px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.ev{position:relative;display:grid;grid-template-columns:44px 1fr;gap:12px;padding:8px 0}
+.dot{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--bg);display:grid;place-items:center;position:relative;z-index:1}
+.dot.on{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}.dot svg{width:20px;height:20px}
+.dot.gym{background:var(--ink);border-color:var(--ink);color:var(--bg);font:800 12px "Barlow Condensed",sans-serif}
+.dot.now{box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 30%,transparent);border-color:var(--acc)}
+.ev .top2{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.time{font:800 16px "Barlow Condensed",sans-serif}
+.lab{font-size:12px;color:var(--mute)}
+.badge{font:700 10px/1 Inter,sans-serif;padding:4px 6px;border-radius:5px;background:var(--acc);color:var(--on-acc)}
+.badge.g{background:var(--soft);color:var(--ink)}
+.mn{font-weight:700;margin:2px 0}
+.mk{font-size:12px;color:var(--mute)}
+.done .mn{color:var(--mute);text-decoration:line-through}
+details{margin-top:6px}.rec{border-bottom:1px solid var(--line);padding:10px 0;margin:0}.rec summary{font-size:15px}summary{font-size:12px;font-weight:700;cursor:pointer;color:var(--ink);list-style:none}summary::-webkit-details-marker{display:none}
+summary:after{content:" +"}details[open] summary:after{content:" −"}
+.ing{list-style:none;margin:8px 0 0;padding:0;border-top:1px solid var(--line)}
+.ing li{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:7px 0;border-bottom:1px solid var(--line)}
+.ing b{font:700 15px "Barlow Condensed",sans-serif;white-space:nowrap}
+.tip{font-size:13px;color:var(--mute);margin-top:6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--soft);border-radius:14px;padding:12px}
+.stat b{display:block;font:800 28px/1 "Barlow Condensed",sans-serif;margin-top:4px}
+.in{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px}
+.in.big{font:800 26px "Barlow Condensed",sans-serif;text-align:center}
+.btn{min-height:46px;padding:0 16px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:700}
+.btn.o{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.sm{min-height:36px;font-size:13px;padding:0 12px}
+.row{display:flex;gap:8px;align-items:center}
+.water{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.water button{height:34px;border-radius:7px;background:var(--soft)}.water button.on{background:#2b8fff}
+.days{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.days button{flex:none;width:62px;padding:8px 0;border-radius:12px;border:1px solid var(--line);font-size:11px;line-height:1.2}
+.days button b{display:block;font:800 17px "Barlow Condensed",sans-serif}
+.days button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.li{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.ck{flex:none;width:26px;height:26px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center}
+.ck.on{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}.ck svg{width:15px;height:15px}
+.li.done .t{text-decoration:line-through;color:var(--mute)}
+.t{font-weight:600}.d{font-size:13px;color:var(--mute)}
+ul.b{margin:6px 0 0;padding-left:18px;color:var(--mute);font-size:14px}ul.b li{margin:6px 0}ul.b b{color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:9px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--mute);font-weight:600}
+.ex{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(5,1fr);background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+.tabs button{height:54px;display:grid;place-items:center;gap:0;font-size:10.5px;font-weight:700;color:var(--mute)}
+.tabs svg{width:23px;height:23px}.tabs button.on{color:var(--ink)}.tabs button.on svg{color:var(--acc)}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,10px);opacity:0;z-index:9;padding:11px 16px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:700;font-size:14px;transition:.25s;pointer-events:none;max-width:92vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:380px){.hero{grid-template-columns:128px 1fr}.ring{width:128px;height:128px}.num{font-size:34px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <img class="logo" src="logo-96.png" alt="" width="34" height="34">
+  <div><div class="brand">STRYD FIT</div><div class="sub" id="clock">—</div></div>
+  <button class="pill" data-tab="plan" id="blkpill">BLOQUE 1</button>
+</header>
+<main id="app"></main>
+<nav class="tabs" id="tabs">
+  <button data-tab="hoy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Hoy</button>
+  <button data-tab="semana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Semana</button>
+  <button data-tab="actividad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="17" r="3.5"/><circle cx="18" cy="17" r="3.5"/><path d="M6 17l4-8h5l3 8M10 9l-1-3H7M15 9l-2 8"/></svg>Actividad</button>
+  <button data-tab="compras"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 4h2l2.5 11h11L21 7H6.5"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg>Compras</button>
+  <button data-tab="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6M9 18h4"/></svg>Plan</button>
+</nav>
+<div class="toast" id="toast"></div>
+<script>
+{
+const START='2026-12-17',B2='2027-01-14',END='2027-02-10',TRIP='2027-02-18';
+const pad=n=>String(n).padStart(2,'0');const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());const pd=s=>new Date(s+'T12:00:00');
+const today=()=>ds(new Date());const diff=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const fmt=n=>Math.round(n).toLocaleString('es-AR');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const CK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
+const $=id=>document.getElementById(id);
+
+const TGT={1:{k:2150,p:188,c:228,g:55,steps:10000,label:'17/12 – 13/01'},2:{k:1960,p:185,c:195,g:50,steps:12000,label:'14/01 – 10/02'}};
+/* meal: [nombre, [kcal,P,C,G] B1, [..] B2, [[ingrediente,B1,B2]], tip] */
+const M={
+ dA:['Revuelto con tostadas',[505,38,56,14],[480,38,51,14],[['Huevos enteros','2 u','2 u'],['Claras','4 u (130 g)','4 u (130 g)'],['Pan blanco tostado','60 g','50 g'],['Queso cremoso light','30 g','30 g'],['Manzana','150 g','150 g']]],
+ dB:['Omelette de acelga y tomate',[500,38,55,14],[475,38,50,14],[['Huevos enteros','2 u','2 u'],['Claras','4 u (130 g)','4 u (130 g)'],['Acelga hervida y tomate','libre','libre'],['Pan blanco','60 g','50 g'],['Queso cremoso light','30 g','30 g'],['Naranja','180 g','180 g']]],
+ dC:['Tostadas con queso y huevos a la plancha',[490,38,53,14],[465,38,48,14],[['Pan blanco','60 g','50 g'],['Queso cremoso light (untado)','30 g','30 g'],['Huevos a la plancha','2 u','2 u'],['Claras revueltas','4 u (130 g)','4 u (130 g)'],['Arándanos (o frutillas 200 g)','100 g','100 g']]],
+ dD:['Panqueques de banana y claras',[505,38,55,15],[475,37,48,15],[['Huevos enteros','2 u','2 u'],['Claras','4 u (130 g)','4 u (130 g)'],['Banana pisada (en la mezcla)','100 g','100 g'],['Galletas de arroz','4 u','3 u'],['Queso cremoso light','30 g','30 g']],'Batí todo y cociná en sartén antiadherente, sin aceite.'],
+ aA:['Pollo al limón con arroz y ensalada',[635,62,63,15],[580,61,52,14],[['Pechuga de pollo','230 g','230 g'],['Arroz (crudo)','65 g','50 g'],['Lechuga, tomate, zanahoria rallada','250 g','250 g'],['Aceite de oliva','10 g','10 g']]],
+ aB:['Wok de pollo con arroz',[635,62,63,15],[580,61,52,14],[['Pechuga en tiras','230 g','230 g'],['Arroz (crudo)','65 g','50 g'],['Morrón, cebolla, zanahoria, acelga','250 g','250 g'],['Aceite de oliva','10 g','10 g'],['Salsa de soja','1 chorrito','1 chorrito']]],
+ aC:['Pollo a la plancha con papa hervida y ensalada',[620,62,59,15],[565,61,47,14],[['Pechuga de pollo','230 g','230 g'],['Papa (cruda), hervida o en puré','300 g','230 g'],['Lechuga, tomate, zanahoria rallada','250 g','250 g'],['Aceite de oliva','10 g','10 g']]],
+ aD:['Hamburguesas caseras de pollo con arroz',[635,62,63,15],[580,61,52,14],[['Pechuga picada (2 medallones con ajo y perejil)','230 g','230 g'],['Arroz (crudo)','65 g','50 g'],['Ensalada de tomate y cebolla','250 g','250 g'],['Aceite de oliva','10 g','10 g']]],
+ aE:['Carne magra a la plancha con arroz',[675,60,63,20],[620,59,52,19],[['Nalga, peceto o cuadrada','230 g','230 g'],['Arroz (crudo)','65 g','50 g'],['Ensalada mixta','250 g','250 g'],['Aceite de oliva','10 g','10 g']]],
+ mA:['Batido de prote con banana + galletas',[405,30,60,5],[375,29,53,5],[['Proteína en polvo (con 300 ml de agua fría)','1 scoop (30 g)','1 scoop (30 g)'],['Banana','120 g','120 g'],['Galletas de arroz','4 u','3 u'],['Queso untable light (en las galletas)','20 g','20 g']],'Batilo con hielo: queda tipo licuado. Si te queda con hambre, sumá 1 huevo duro.'],
+ mB:['Panqueque proteico de banana',[410,33,52,8],[380,32,45,8],[['Proteína en polvo','1 scoop (30 g)','1 scoop (30 g)'],['Huevo','1 u','1 u'],['Banana pisada','120 g','120 g'],['Galletas de arroz','3 u','2 u']],'Batí la prote, el huevo y la banana pisada. Sartén antiadherente sin aceite, 2 min por lado.'],
+ mC:['Crema de prote con arándanos y banana',[410,26,70,3],[380,25,63,3],[['Proteína en polvo (con un poco de agua, tipo crema)','1 scoop (30 g)','1 scoop (30 g)'],['Arándanos','100 g','100 g'],['Banana en rodajas','120 g','120 g'],['Galletas de arroz desmenuzadas arriba','3 u','2 u']],'Mezclá la prote con 2–3 cucharadas de agua hasta que quede espesa, como un yogur.'],
+ cA:['Pollo a la plancha con papa hervida',[565,62,46,14],[480,61,38,9],[['Pechuga de pollo','230 g','230 g'],['Papa (cruda), hervida','200 g','150 g'],['Ensalada o acelga hervida','250 g','250 g'],['Aceite de oliva','10 g','5 g']]],
+ cB:['Pollo con puré de papa y acelga',[565,62,46,14],[480,61,38,9],[['Pechuga de pollo','230 g','230 g'],['Papa (cruda), para puré','200 g','150 g'],['Acelga hervida, salteada 1 min','250 g','250 g'],['Aceite de oliva (en el puré)','10 g','5 g']],'Puré: pisá la papa con un poco del agua de cocción, sal y pimienta. Sin manteca ni leche.'],
+ cC:['Brochettes de pollo, morrón y cebolla con papa',[565,62,46,14],[480,61,38,9],[['Pechuga en cubos','230 g','230 g'],['Morrón y cebolla','250 g','250 g'],['Papa (cruda), hervida','200 g','150 g'],['Aceite de oliva','10 g','5 g']],'A la plancha o en sartén, dándolas vuelta cada 3 minutos.'],
+ cD:['Carne magra con puré y ensalada',[610,60,46,19],[525,59,38,14],[['Nalga, peceto o cuadrada','230 g','230 g'],['Papa (cruda), para puré','200 g','150 g'],['Ensalada','250 g','250 g'],['Aceite de oliva','10 g','5 g']]],
+ cE:['Pollo salteado con verduras y arroz',[565,62,46,14],[480,61,38,9],[['Pechuga en tiras','230 g','230 g'],['Arroz (crudo)','45 g','35 g'],['Zanahoria, morrón, cebolla, acelga','250 g','250 g'],['Aceite de oliva','10 g','5 g']]]
+};
+const RECARGA=['Recarga: +100 g de arroz y +250 g de papa',[485,10,120,1],[485,10,120,1],[['Arroz crudo (al almuerzo)','—','+100 g'],['Papa cruda (a la cena)','—','+250 g']]];
+const WEEK=[{d:'Dom',g:'Descanso',m:['dC','aC','mA','cE']},{d:'Lun',g:'Push A',m:['dA','aA','mA','cA']},{d:'Mar',g:'Pull A',m:['dB','aB','mB','cB']},{d:'Mié',g:'Legs A',m:['dC','aE','mC','cC']},{d:'Jue',g:'Push B',m:['dD','aC','mA','cE']},{d:'Vie',g:'Pull B',m:['dA','aD','mB','cB']},{d:'Sáb',g:'Legs B',m:['dB','aA','mC','cD'],rec:true}];
+const ORDER=[1,2,3,4,5,6,0];
+/* modos: [hora, etiqueta, índice de comida o -1 gym] */
+const MODES={ayunas:{n:'Gym en ayunas',s:[['08:30','Gym en ayunas',-1],['10:30','Desayuno post-entreno',0],['14:00','Almuerzo',1],['18:00','Merienda',2],['21:30','Cena',3]]},
+ tarde:{n:'Gym a la tarde',s:[['10:30','Desayuno',0],['14:00','Almuerzo',1],['17:30','Merienda pre-entreno',2],['19:00','Gym',-1],['21:30','Cena post-entreno',3]]},
+ descanso:{n:'Descanso',s:[['12:00','Primera comida',0],['15:00','Almuerzo',1],['18:30','Merienda',2],['21:30','Cena',3]]}};
+
+let tab=(location.hash.slice(1)||'hoy'),wdow=pd(today()).getDay(),shop=LS.get('sp_shop',{}),blkOv=LS.get('sp_blk',0);
+if(!['hoy','semana','actividad','compras','plan'].includes(tab))tab='hoy';
+const blkOf=d=>blkOv||(d>=B2?2:1);
+const dayKey=d=>'sp_day_'+d;
+const getDay=d=>LS.get(dayKey(d),{});
+const setDay=(d,o)=>{LS.set(dayKey(d),o)};
+const defMode=d=>{const w=WEEK[pd(d).getDay()];return w.g==='Descanso'?'descanso':LS.get('sp_lastmode','ayunas')};
+const modeOf=d=>getDay(d).mode||defMode(d);
+function slotsOf(d){const w=WEEK[pd(d).getDay()],b=blkOf(d),out=[];
+ for(const s of MODES[modeOf(d)].s){if(s[2]<0){out.push({gym:true,t:s[0],lab:s[1],g:w.g});continue}const key=w.m[s[2]];out.push({id:'m'+s[2],t:s[0],lab:s[1],key,meal:M[key]})}
+ if(b===2&&w.rec)out.push({id:'rec',t:'',lab:'Día de recarga',key:'rec',meal:RECARGA});return out}
+function totals(d){const o=getDay(d),b=blkOf(d),t=[0,0,0,0];
+ for(const s of slotsOf(d))if(!s.gym&&(o.eat||{})[s.id]){const v=b===2?s.meal[2]:s.meal[1];for(let i=0;i<4;i++)t[i]+=v[i]}
+ return t}
+function target(d){const b=blkOf(d),T=TGT[b],w=WEEK[pd(d).getDay()];return {...T,k:T.k+(b===2&&w.rec?485:0),c:T.c+(b===2&&w.rec?120:0)}}
+function waterGoal(d){const o=getDay(d);if(modeOf(d)!=='descanso')return 7;return (o.bike||0)>=40||(o.steps||0)>=10000?6:5}
+const minutes=t=>{const [h,m]=t.split(':').map(Number);return h*60+m};
+function nextSlot(d){if(d!==today())return null;const now=new Date(),cur=now.getHours()*60+now.getMinutes(),o=getDay(d);
+ for(const s of slotsOf(d)){if(!s.t)continue;if(s.gym){if(minutes(s.t)+60>cur&&minutes(s.t)>=cur-60)return s;continue}if(!(o.eat||{})[s.id]&&minutes(s.t)+90>=cur)return s}return null}
+
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2400)}
+function ring(v,max){const r=62,C=2*Math.PI*r,p=Math.min(v/max,1);return `<svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="${r}" fill="none" stroke="var(--soft)" stroke-width="12"/><circle cx="75" cy="75" r="${r}" fill="none" stroke="${v>max*1.03?'#e11d48':'var(--acc)'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}" style="transition:stroke-dashoffset .6s"/></svg>`}
+function mealBlock(s,d,o,nx){const b=blkOf(d),v=b===2?s.meal[2]:s.meal[1],on=!!(o.eat||{})[s.id],isNow=nx&&nx.id===s.id&&!nx.gym;
+ return `<div class="ev ${on?'done':''}"><button class="dot ${on?'on':''} ${isNow?'now':''}" data-eat="${s.id}" data-d="${d}" aria-label="Marcar ${esc(s.meal[0])}">${on?CK:''}</button><div>
+ <div class="top2">${s.t?`<span class="time">${s.t}</span>`:''}<span class="lab">${esc(s.lab)}</span>${isNow?'<span class="badge">AHORA</span>':''}</div>
+ <div class="mn">${esc(s.meal[0])}</div><div class="mk">${fmt(v[0])} kcal · P ${v[1]} · C ${v[2]} · G ${v[3]}</div>
+ <details data-k="${s.id}-${d}" ${isNow?'open':''}><summary>Cantidades</summary><ul class="ing">${s.meal[3].map(i=>`<li><span>${esc(i[0])}</span><b>${esc(b===2?i[2]:i[1])}</b></li>`).join('')}</ul>${s.meal[4]?`<div class="tip">${esc(s.meal[4])}</div>`:''}</details></div></div>`}
+function gymBlock(s,nx){const isNow=nx&&nx.gym;return `<div class="ev"><div class="dot gym ${isNow?'now':''}">GYM</div><div><div class="top2"><span class="time">${s.t}</span><span class="lab">${esc(s.lab)}</span>${isNow?'<span class="badge">AHORA</span>':''}</div><div class="mn">${esc(s.g)}</div><div class="mk">${s.lab.includes('ayunas')?'Agua, café o mate sin azúcar antes. Si en piernas te sentís flojo, comé media banana.':'Pesas + cardio'}</div></div></div>`}
+function dayTimeline(d){const o=getDay(d),nx=nextSlot(d);return `<div class="tl">${slotsOf(d).map(s=>s.gym?gymBlock(s,nx):mealBlock(s,d,o,nx)).join('')}</div>`}
+function modeSeg(d){const m=modeOf(d);return `<div class="seg">${Object.entries(MODES).map(([k,v])=>`<button class="${m===k?'on':''}" data-mode="${k}" data-d="${d}">${v.n}</button>`).join('')}</div>`}
+
+function vHoy(){const d=today(),o=getDay(d),wg=waterGoal(d),T=target(d),t=totals(d),w=WEEK[pd(d).getDay()],n=diff(START,d)+1,left=T.k-t[0];
+ const nx=nextSlot(d);let nxt='';if(nx){const mm=minutes(nx.t)-(new Date().getHours()*60+new Date().getMinutes());nxt=nx.gym?(mm>0?'Gym en '+(mm>=60?Math.floor(mm/60)+' h '+mm%60+' min':mm+' min'):'Hora de entrenar'):(mm>0?esc(nx.lab)+' en '+(mm>=60?Math.floor(mm/60)+' h '+mm%60+' min':mm+' min'):esc(nx.lab)+': ahora')}
+ const mac=(l,v,max)=>`<div class="mac"><div class="l"><span>${l}</span><b>${Math.round(v)} / ${max} g</b></div><div class="bar"><i style="width:${Math.min(v/max*100,100)}%"></i></div></div>`;
+ const steps=o.steps||0,bike=o.bike||0,eq=steps+bike*120;
+ return `<section><div class="k"><span>${n<1?'ARRANCA EL 17/12':'DÍA '+Math.min(n,56)+' DE 56'} · ${esc(w.g.toUpperCase())}</span><span>${Math.max(diff(d,END),0)} días al 10/02</span></div>
+ <div class="hero"><div class="ring">${ring(t[0],T.k)}<div class="v"><div><div class="num">${fmt(t[0])}</div><div class="small">de ${fmt(T.k)} kcal</div></div></div></div>
+ <div><div class="h2" style="margin-bottom:10px">${left>=0?'Te quedan '+fmt(left)+' kcal':'Te pasaste '+fmt(-left)+' kcal'}</div><div class="macs">${mac('Proteína',t[1],T.p)}${mac('Carbos',t[2],T.c)}${mac('Grasas',t[3],T.g)}</div></div></div>
+ ${nxt?`<div class="row" style="margin-top:14px"><span class="badge">PRÓXIMO</span><span class="t">${nxt}</span></div>`:''}</section>
+ <section><div class="k"><span>HOY</span><span>${esc(w.d)} · Bloque ${blkOf(d)}</span></div>${modeSeg(d)}${dayTimeline(d)}</section>
+ <section><div class="k"><span>MOVIMIENTO</span><span>${fmt(eq)} / ${fmt(T.steps)} pasos equivalentes</span></div><div class="bar a" style="margin-bottom:12px"><i style="width:${Math.min(eq/T.steps*100,100)}%"></i></div>
+ <div class="grid2"><div><label class="small" for="st">Pasos</label><input class="in big" id="st" inputmode="numeric" value="${steps||''}" placeholder="0"></div><div><label class="small" for="bk">Bici (min)</label><input class="in big" id="bk" inputmode="numeric" value="${bike||''}" placeholder="0"></div></div>
+ <div class="small" style="margin-top:8px">1 min de bici ≈ 120 pasos.</div></section>
+ <section><div class="k"><span>AGUA</span><span>${((o.water||0)*.5).toLocaleString('es-AR')} de ${(wg*.5).toLocaleString('es-AR')} L · ${wg===7?'día de entreno':'descanso'+(wg===6?' activo':'')}</span></div><div class="water" style="grid-template-columns:repeat(${wg},1fr)">${Array.from({length:wg},(_,i)=>`<button class="${(o.water||0)>i?'on':''}" data-water="${i}" aria-label="Vaso ${i+1}"></button>`).join('')}</div>${wg<7?'<div class="small" style="margin-top:8px">Descanso: 2,5 L. Si andás 40 min o más en bici o pasás los 10.000 pasos, sube a 3 L.</div>':''}</section>`}
+
+function wkDate(i){const t=pd(today()),dw=(t.getDay()+6)%7,idx=(i+6)%7;const x=new Date(t);x.setDate(t.getDate()-dw+idx);return ds(x)}
+function vSemana(){const d=wkDate(wdow),w=WEEK[wdow],T=target(d),t=totals(d);
+ return `<section><div class="days">${ORDER.map(i=>{const dd=wkDate(i),tt=totals(dd)[0];return `<button class="${i===wdow?'on':''}" data-wd="${i}">${WEEK[i].d} ${pd(dd).getDate()}<b>${esc(WEEK[i].g.split(' ')[0])}</b>${tt?fmt(tt):''}</button>`}).join('')}</div></section>
+ <section><div class="k"><span>${esc(w.d.toUpperCase())} · ${esc(w.g.toUpperCase())}</span><span>${fmt(t[0])} / ${fmt(T.k)} kcal</span></div>${w.g==='Descanso'?'':modeSeg(d)}${dayTimeline(d)}</section>
+ <section><div class="k"><span>CÓMO FUNCIONA</span></div><ul class="b"><li><b>Gym en ayunas:</b> te levantás y vas a entrenar con agua, café o mate. La primera comida es el desayuno post-entreno.</li><li><b>Gym a la tarde:</b> desayunás normal y la merienda va 60–90 min antes del gym.</li><li>Podés cambiar comidas de día: cada desayuno, almuerzo, merienda y cena tiene macros parecidos.</li><li><b>Cómo pesar:</b> todo en crudo, antes de cocinar (pollo, carne, arroz, papa). Cocción a la plancha, en sartén o hervido.</li><li><b>Acelga:</b> herví 2–3 atados juntos 4 min, escurrila bien apretando y guardala en un táper: dura 3–4 días en la heladera. Pesala ya cocida.</li></ul></section>`}
+
+function vActividad(){const b=blkOf(today()),days=[...Array(7)].map((_,i)=>{const x=new Date();x.setDate(x.getDate()-6+i);return ds(x)});
+ const vals=days.map(d=>{const o=getDay(d);return (o.steps||0)+(o.bike||0)*120}),mx=Math.max(TGT[b].steps,...vals);
+ return `<section><div class="k"><span>ÚLTIMOS 7 DÍAS</span><span>pasos equivalentes</span></div>
+ <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:140px">${days.map((d,i)=>`<div style="display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end"><span class="small">${vals[i]?Math.round(vals[i]/1000*10)/10+'k':''}</span><div style="width:100%;max-width:30px;height:${vals[i]/mx*100}px;min-height:3px;border-radius:5px;background:${vals[i]>=TGT[b].steps?'var(--acc)':'var(--ink)'}"></div><span class="small">${WEEK[pd(d).getDay()].d[0]}</span></div>`).join('')}</div></section>
+ <section><div class="k"><span>BLOQUE 1</span><span>17/12 – 13/01</span></div><div class="grid2"><div class="stat"><span class="small">Pasos</span><b>8.000</b></div><div class="stat"><span class="small">Bici</span><b>30–60 min</b></div></div>
+ <ul class="b"><li>La bici es tu cardio principal, a ritmo cómodo (podés hablar, pero cuesta un poco). Sin bici: 10.000 pasos.</li><li>Si ese día hiciste 40 min o más de bici, después de pesas hacé 10–15 min de cinta o nada. Si no, 30 min de cinta inclinada (10–12 %, 5–5,5 km/h).</li><li>Salida de más de 90 min: sumá 1 banana y 30 g de pan.</li></ul></section>
+ <section><div class="k"><span>BLOQUE 2</span><span>14/01 – 10/02</span></div><div class="grid2"><div class="stat"><span class="small">Pasos</span><b>12.000</b></div><div class="stat"><span class="small">Cardio</span><b>40 min × 5</b></div></div>
+ <ul class="b"><li>Cardio post pesas: 40 min de cinta inclinada o 45 min de bici.</li><li>Domingo: HIIT en bici, 10 × 30 s fuerte / 60 s suave.</li><li>Sábado: recarga de carbos y piernas pesado.</li></ul></section>
+ <section><div class="k"><span>PESAS</span><span>PPL A/B</span></div><table>${[['Lun','Push A','Fuerza'],['Mar','Pull A','Fuerza'],['Mié','Legs A','Fuerza'],['Jue','Push B','Volumen'],['Vie','Pull B','Volumen'],['Sáb','Legs B','Volumen'],['Dom','Descanso','Bici suave o caminata']].map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td class="small">${r[2]}</td></tr>`).join('')}</table>
+ <div class="small" style="margin-top:8px">En déficit el objetivo es mantener o subir los kilos. Dormí 7,5–8 h.</div></section>`}
+
+const SHOP={1:[['Proteínas',[['Pechuga de pollo','2,8 kg'],['Carne magra (nalga, peceto, cuadrada)','0,5 kg'],['Huevos','30 u'],['Claras','1 L pasteurizadas o 28 huevos más para separar'],['Proteína en polvo (pote de 1 kg, rinde ~33 meriendas)','1 pote']]],
+ ['Carbohidratos',[['Pan francés de panadería','450 g'],['Arroz','500 g'],['Papa','2 kg'],['Galletas de arroz','2 paquetes']]],
+ ['Frutas',[['Bananas','8 u'],['Manzanas','2 u'],['Naranjas','2 u'],['Arándanos','350 g']]],
+ ['Verduras (~3,5 kg)',[['Lechuga y tomate','1,3 kg'],['Acelga (hervila y guardala lista)','2 atados'],['Morrón y cebolla','900 g'],['Zanahoria','500 g']]],
+ ['Otros',[['Queso cremoso light','250 g'],['Aceite de oliva virgen extra','~140 ml por semana'],['Limón, ajo, perejil, especias, salsa de soja','a gusto'],['Leche descremada (opcional, para el batido)','1 L']]]],
+ 2:[['Proteínas',[['Pechuga de pollo','2,8 kg'],['Carne magra (nalga, peceto, cuadrada)','0,5 kg'],['Huevos','30 u'],['Claras','1 L pasteurizadas o 28 huevos más para separar'],['Proteína en polvo (pote de 1 kg, rinde ~33 meriendas)','1 pote']]],
+ ['Carbohidratos',[['Pan francés de panadería','400 g'],['Arroz','500 g (incluye la recarga)'],['Papa','1,8 kg (incluye la recarga)'],['Galletas de arroz','2 paquetes']]],
+ ['Frutas',[['Bananas','8 u'],['Manzanas','2 u'],['Naranjas','2 u'],['Arándanos','350 g']]],
+ ['Verduras (~3,5 kg)',[['Lechuga y tomate','1,3 kg'],['Acelga (hervila y guardala lista)','2 atados'],['Morrón y cebolla','900 g'],['Zanahoria','500 g']]],
+ ['Otros',[['Queso cremoso light','250 g'],['Aceite de oliva virgen extra','~110 ml por semana'],['Limón, ajo, perejil, especias, salsa de soja','a gusto'],['Leche descremada (opcional, para el batido)','1 L']]]]};
+const RECS=[['Proteína en polvo','Whey de sabor que te guste (vainilla o chocolate rinden más en recetas). Fijate que tenga al menos 22–24 g de proteína por scoop de 30 g. Un pote de 1 kg te dura unas 4–5 semanas solo en la merienda.'],
+ ['Yogur (si querés sumarlo)','Natural y sin azúcar agregada. Por ejemplo, Yogurísimo Natural sin azúcar (pote de 300 g) o Yogurísimo estilo griego natural. Si querés más proteína, Ser Pro+ trae 15 g por porción. Evitá los "natural azucarado" y los saborizados con azúcar.'],
+ ['Claras','Las pasteurizadas en botella (por ejemplo Eggcellence, 500 ml ≈ 15 claras) se consiguen en dietéticas, tiendas fitness y Mercado Libre; en el súper no siempre hay. Si no las encontrás, comprá 2 maples y separá las claras de 4 huevos por día. Las yemas no se usan.'],
+ ['Pan blanco','Pan francés de panadería: harina, agua, sal y levadura, sin grasa ni azúcar. Pesalo siempre. Si comprás pan de molde, que sea blanco común y fijate que tenga menos de 3 g de grasa cada 100 g.'],
+ ['Queso cremoso light','Cremon Light de La Serenísima o un cremoso light de otra marca. 30 g de Cremon Light tienen ~80 kcal y 6 g de proteína. Si querés ahorrar kcal, usá 20 g.'],
+ ['Aceite de oliva','Que diga "virgen extra", acidez menor a 0,8 % y cosecha reciente, en botella oscura o lata. Por ejemplo Laur o Zuelo. Evitá los que dicen solo "aceite de oliva" o "mezcla".']];
+let shopB=blkOf(today());
+function vCompras(){const L=SHOP[shopB],tot=L.reduce((a,g)=>a+g[1].length,0),got=L.reduce((a,g,gi)=>a+g[1].filter((_,k)=>shop[shopB+'-'+gi+'-'+k]).length,0);
+ return `<section><div class="seg" style="margin-bottom:14px"><button class="${shopB===1?'on':''}" data-shopb="1">Bloque 1</button><button class="${shopB===2?'on':''}" data-shopb="2">Bloque 2</button></div>
+ <div class="k"><span>COMPRA SEMANAL</span><span>${got}/${tot}</span></div><div class="bar a"><i style="width:${got/tot*100}%"></i></div>
+ <button class="btn o sm" style="margin-top:12px" data-act="reset">Nueva semana: desmarcar todo</button></section>
+ ${L.map((g,gi)=>`<section><div class="k"><span>${esc(g[0].toUpperCase())}</span></div>${g[1].map((it,k)=>{const id=shopB+'-'+gi+'-'+k,on=!!shop[id];return `<div class="li ${on?'done':''}"><button class="ck ${on?'on':''}" data-shop="${id}" aria-label="Marcar ${esc(it[0])}">${on?CK:''}</button><div style="flex:1"><div class="t">${esc(it[0])}</div><div class="d">${esc(it[1])}</div></div></div>`}).join('')}</section>`).join('')}
+ <section><div class="k"><span>QUÉ COMPRAR</span><span>marcas y alternativas</span></div>${RECS.map(r=>`<details class="rec"><summary>${esc(r[0])}</summary><div class="d" style="padding:8px 0 4px">${esc(r[1])}</div></details>`).join('')}</section>
+ <section><div class="small">Cociná pollo y arroz para 2–3 días de una vez: pesá todo en crudo, cocinalo junto y dividilo en partes iguales (por ejemplo, 3 porciones de arroz = 195 g crudo, cocido y repartido en 3).</div></section>`}
+
+function vPlan(){const b=blkOf(today());
+ return `<section><div class="k"><span>BLOQUE ACTIVO</span><span>${blkOv?'elegido a mano':'automático por fecha'}</span></div>
+ <div class="seg"><button class="${!blkOv?'on':''}" data-blk="0">Automático</button><button class="${blkOv===1?'on':''}" data-blk="1">Bloque 1</button><button class="${blkOv===2?'on':''}" data-blk="2">Bloque 2</button></div>
+ <table style="margin-top:12px"><tr><th></th><th>Bloque 1</th><th>Bloque 2</th></tr><tr><td>Fechas</td><td>17/12 – 13/01</td><td>14/01 – 10/02</td></tr><tr><td>kcal</td><td>2.150</td><td>1.960 (+ recarga sábado)</td></tr><tr><td>Proteína</td><td>188 g</td><td>185 g</td></tr><tr><td>Carbos</td><td>228 g</td><td>195 g</td></tr><tr><td>Grasas</td><td>55 g</td><td>50 g</td></tr></table>
+ <div class="small" style="margin-top:8px">Meta al 10/02: 86–88 kg de promedio semanal y cintura ~96–98 cm.</div></section>
+ <section><div class="k"><span>AYUNO</span></div><ul class="b"><li><b>Sí:</b> entrenar en ayunas a la mañana y comer el desayuno después. De la cena al post-entreno son ~13 h de ayuno, y alcanza.</li><li><b>No:</b> días enteros sin comer. Con pesas 6 días y déficit perdés fuerza y músculo, y al día siguiente te da más hambre.</li><li>Lo que importa es llegar a las kcal y la proteína del día dentro de tu ventana.</li></ul></section>
+ <section><div class="k"><span>REGLAS</span></div><ul class="b"><li>Cero alcohol, fritos, embutidos y ultraprocesados hasta el 10/02.</li><li>Agua: 3,5 L los días de entreno; 2,5 L en descanso (3 L si hacés bici o muchos pasos). Guiate también por el color del pis: amarillo claro. Sal moderada y pareja.</li><li>Libres: café, mate, té, edulcorante, limón, vinagre, mostaza, especias y gaseosa zero.</li><li>Una comida fuera del plan por semana desde la semana 3.</li><li>No bajes de 1.900 kcal.</li></ul></section>
+ <section><div class="k"><span>FIESTAS</span><span>24, 25, 31/12 y 1/1</span></div><div class="d">En la cena, primero carne y ensalada, después 1 porción de lo demás y 1 postre chico. Máximo 2 tragos. Al día siguiente volvés al plan con 12.000 pasos o bici. Subir 1–2 kg es agua y se va en 3 días.</div></section>
+ <section><div class="k"><span>AJUSTES</span><span>según el promedio semanal</span></div><table><tr><td>Baja menos de 0,5 kg, 2 semanas seguidas</td><td>+2.000 pasos; si sigue igual, −100 kcal de carbos</td></tr><tr><td>Baja 0,6–1,2 kg</td><td>Nada, vas bien</td></tr><tr><td>Baja más de 1,3 kg o cae la fuerza</td><td>+150 kcal de carbos</td></tr></table></section>
+ <section><div class="k"><span>EQUIVALENCIAS</span><span>en crudo</span></div><table><tr><td><b>~50 g de carbos</b></td><td>65 g de arroz · 300 g de papa · 90 g de pan · 7 galletas de arroz</td></tr><tr><td><b>~53 g de proteína</b></td><td>230 g de pechuga · 230 g de carne magra · 2 huevos + 6 claras</td></tr><tr><td><b>Merienda</b></td><td>Las 3 meriendas con prote se pueden cambiar entre sí. Si un día no tenés prote: 200 g de yogur + 2 huevos duros</td></tr></table></section>
+ <section><div class="k"><span>DEL 11 AL 17/02</span><span>antes del viaje</span></div><div class="d">Subí a ~2.350 kcal con más arroz y papa, mantené la proteína, la sal pareja y 3 L de agua, y seguí entrenando. No cortes agua ni carbos: te deja chato.</div></section>`}
+
+function render(){const ae=document.activeElement,keep=ae&&ae.tagName==='INPUT'?{id:ae.id,v:ae.value}:null;const openK=new Set([...document.querySelectorAll('details[data-k]')].map(x=>x.open?'o:'+x.dataset.k:'c:'+x.dataset.k));
+ document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+ $('blkpill').textContent='BLOQUE '+blkOf(today());
+ $('app').innerHTML=({hoy:vHoy,semana:vSemana,actividad:vActividad,compras:vCompras,plan:vPlan})[tab]();
+ document.querySelectorAll('details[data-k]').forEach(x=>{if(openK.has('o:'+x.dataset.k))x.open=true;else if(openK.has('c:'+x.dataset.k))x.open=false});if(keep&&keep.id&&$(keep.id)){$(keep.id).value=keep.v;$(keep.id).focus()}tick()}
+function tick(){const n=new Date();$('clock').textContent=n.toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'short'})+' · '+pad(n.getHours())+':'+pad(n.getMinutes())}
+let lastDate=today();
+setInterval(()=>{tick();const ae=document.activeElement;if(today()!==lastDate){lastDate=today();wdow=pd(lastDate).getDay();render()}else if(tab==='hoy'&&!(ae&&ae.tagName==='INPUT'))render()},60000);
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset;
+ if(s.tab){tab=s.tab;try{history.replaceState(null,'','#'+tab)}catch(err){}scrollTo(0,0)}
+ else if(s.eat){const d=s.d,o=getDay(d);o.eat=o.eat||{};o.eat[s.eat]=!o.eat[s.eat];setDay(d,o);if(o.eat[s.eat]){const T=target(d),t=totals(d);toast(t[0]>=T.k*.97?'Día de comida completo':'Registrado · te quedan '+fmt(T.k-t[0])+' kcal')}}
+ else if(s.mode){const d=s.d,o=getDay(d);o.mode=s.mode;setDay(d,o);if(s.mode!=='descanso')LS.set('sp_lastmode',s.mode)}
+ else if(s.water!=null){const d=today(),o=getDay(d),i=+s.water;o.water=(o.water||0)===i+1?i:i+1;setDay(d,o)}
+ else if(s.wd){wdow=+s.wd}
+ else if(s.shop){shop[s.shop]=!shop[s.shop];LS.set('sp_shop',shop)}
+ else if(s.shopb){shopB=+s.shopb}
+ else if(s.act==='reset'){for(const k in shop)if(k.startsWith(shopB+'-'))delete shop[k];LS.set('sp_shop',shop)}
+ else if(s.blk!=null){blkOv=+s.blk;LS.set('sp_blk',blkOv)}
+ else return;render()});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='st'||t.id==='bk'){const d=today(),o=getDay(d),v=Math.max(0,Math.min(t.id==='st'?80000:600,parseInt(t.value)||0));o[t.id==='st'?'steps':'bike']=v;setDay(d,o);render()}});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['hoy','semana','actividad','compras','plan'].includes(h)){tab=h;render()}});
+render();
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+}
+</script>
+</body>
+</html>
